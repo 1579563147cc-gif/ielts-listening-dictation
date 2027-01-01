@@ -24,7 +24,29 @@ $('rate').addEventListener('input',()=>{$('rate-label').textContent=Number($('ra
 function tab(name){audioStop();['practice','bank','errors','history'].forEach(t=>{$(t).hidden=t!==name;$('tab-'+t).classList.toggle('active',t===name);$('tab-'+t).setAttribute('aria-selected',String(t===name))});if(name==='bank')renderBank();if(name==='errors')renderErrors();if(name==='history')renderHistory()}
 for(const t of ['practice','bank','errors','history'])$('tab-'+t).addEventListener('click',()=>tab(t));
 function audioStop(){voiceToken++;if(voiceAudio){voiceAudio.pause();voiceAudio=null}}
-function sourceLinks(word){const wrapper=el('div',null,{class:'source-label'});const clips=word.cambridge?.clips||[];if(!clips.length){wrapper.append(document.createTextNode('暂无经核实的剑桥 UK 原声 · '),el('a','剑桥词典检索',{class:'source-link',href:'https://dictionary.cambridge.org/dictionary/english/'+encodeURIComponent(word.word.toLowerCase().replace(/\s+/g,'-')),target:'_blank',rel:'noopener noreferrer'}));return wrapper}wrapper.append(document.createTextNode(word.cambridge.kind==='components'?'剑桥 UK 真人分词原声：':'剑桥 UK 真人原声：'));for(const clip of clips){const a=el('a',clip.term,{class:'source-link',href:clip.source,target:'_blank',rel:'noopener noreferrer'});wrapper.append(a,document.createTextNode('  '))}return wrapper}
+function sourceLinks(word) {
+ const wrapper = el('div', null, { class: 'source-label' });
+ const externalLink = (label, href) => el('a', label, {
+  class: 'source-link', href, target: '_blank', rel: 'noopener noreferrer',
+ });
+ const clips = word.cambridge?.clips || [];
+ if (clips.length) {
+  wrapper.append(document.createTextNode(word.cambridge.kind === 'components'
+    ? '剑桥 UK 真人分词原声：' : '剑桥 UK 真人原声：'));
+  for (const clip of clips) {
+   wrapper.append(externalLink(clip.term, clip.source), document.createTextNode('  '));
+  }
+ } else {
+  const cambridgeTerm = encodeURIComponent(word.word.toLowerCase().replace(/\s+/g, '-'));
+  wrapper.append(document.createTextNode('暂无经核实的剑桥 UK 原声 · '),
+    externalLink('剑桥词典检索', 'https://dictionary.cambridge.org/dictionary/english/' + cambridgeTerm));
+ }
+ const youdao = new URL('https://dict.youdao.com/result');
+ youdao.searchParams.set('word', word.word);
+ youdao.searchParams.set('lang', 'en');
+ wrapper.append(document.createTextNode(' · '), externalLink('有道词典 · 英音对照', youdao.href));
+ return wrapper;
+}
 function speak(word){
  audioStop();const token=voiceToken,clips=word.cambridge?.clips||[],statusEl=!$('bank').hidden?$('bank-audio-status'):!$('errors').hidden?$('errors-audio-status'):!$('history').hidden?$('history-audio-status'):$('audio-status');
  if(!clips.length){statusEl.textContent='该词暂未找到剑桥 UK 真人录音';return}
