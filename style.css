@@ -12,3 +12,21 @@
 .history-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:flex-end}.history-actions button{width:auto;white-space:nowrap}#history-export-status:empty{display:none}@media(max-width:600px){.history-actions{justify-content:flex-start;width:100%}.history-actions button{flex:1 1 44%}}
 
 .error-search{flex-wrap:wrap}#errors-count-filter,#errors-sort{max-width:100%;min-width:145px}.history-review{margin-top:30px;padding-top:20px;border-top:1px solid var(--line);scroll-margin-top:12px}.history-review h3{font-size:1.15rem;margin:0 0 4px}.review-date{display:flex;flex-direction:column;gap:4px}.review-date input{border:1px solid #bcd1d7;border-radius:8px;padding:8px;background:white;font-size:1rem}.history-word-table{min-width:680px}.review-word{font-weight:650}.word-review-play{width:auto;padding:5px 9px;font-size:.84rem;white-space:nowrap}.review-audio-source,.review-ipa-source{display:block;color:var(--muted);margin-top:3px;font-size:.75rem}.ipa-text{font-family:"Charis SIL","DejaVu Sans","Arial Unicode MS",serif;font-size:1.05rem;white-space:normal}.history-review .section-head{gap:12px;flex-wrap:wrap}
+
+/* Scene vocabulary: book-level navigation, grouped word cards, responsive layout. */
+.scene-total{white-space:nowrap;background:#e3f5f2;color:var(--teal2);border:1px solid #c3e4df;padding:8px 11px;border-radius:10px;font-weight:650;font-size:.93rem}
+.scene-filters{grid-template-columns:minmax(220px,1.3fr) minmax(145px,1fr) minmax(190px,1fr);align-items:end}
+.scene-filters label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.9rem;color:var(--muted);min-width:0}
+.scene-filters select,.scene-filters input{width:100%;height:46px}
+.scene-directory{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:20px 0}
+.scene-day{border:1px solid var(--line);background:#f6faf9;color:var(--ink);border-radius:10px;padding:9px 8px;text-align:left;display:flex;flex-direction:column;gap:3px;min-height:91px;overflow-wrap:anywhere}
+.scene-day strong{color:var(--teal2);font-size:.9rem}.scene-day span{font-size:.87rem;line-height:1.4;font-weight:600}.scene-day small{margin-top:auto;color:var(--muted);font-size:.78rem}
+.scene-day.selected{border:2px solid var(--teal);background:#e9f7f4;padding:8px 7px;box-shadow:0 2px 9px #087d771a}
+.scene-summary{margin-top:18px;font-weight:700;color:var(--ink);font-size:1.05rem}.scene-groups{margin-top:14px;display:grid;gap:20px}
+.scene-group{border:1px solid var(--line);border-radius:13px;overflow:hidden}.scene-group-head{display:flex;align-items:center;justify-content:space-between;gap:15px;background:#eef7f5;border-bottom:1px solid var(--line);padding:14px 16px}
+.scene-group-head small{font-size:.82rem;font-weight:650;color:var(--teal2)}.scene-group-head h3{font-size:1.18rem;letter-spacing:0;margin:2px 0 0}.scene-group-count{border-radius:20px;background:#fff;padding:5px 11px;white-space:nowrap;font-size:.88rem;color:var(--teal2);font-weight:650}
+.scene-word-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line)}.scene-word{display:flex;align-items:flex-start;gap:10px;background:white;padding:13px;min-width:0}.scene-word .mini-play{flex-shrink:0}.scene-word-detail{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}.scene-english{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.scene-no{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}.scene-english strong{font-size:1.02rem}.scene-word .ipa-text{font-size:.94rem;color:var(--teal2)}.scene-meaning{font-size:.94rem}.scene-note{color:var(--muted);font-size:.82rem}.scene-empty{padding:24px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+@media(max-width:940px){.scene-directory{grid-template-columns:repeat(4,minmax(0,1fr))}.scene-word-list{grid-template-columns:repeat(2,minmax(0,1fr))}.scene-filters{grid-template-columns:1fr 1fr}.scene-filters label:last-child{grid-column:1/-1}}
+@media(max-width:600px){.scene-directory{grid-template-columns:repeat(3,minmax(0,1fr))}.scene-day{min-height:86px}.scene-filters{grid-template-columns:1fr}.scene-filters label:last-child{grid-column:auto}.scene-word-list{grid-template-columns:1fr}}
+
+.error-summary.personal-only{grid-template-columns:repeat(3,minmax(0,1fr))}

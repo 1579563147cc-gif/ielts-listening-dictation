@@ -1,4 +1,4 @@
-import {dayNames,correct,pick,updateStat,score,isError,isPending,isMastered,isMeaningUnknown,markMeaning,chinaDate,isBaseListening,recoverDailyFirst,recordDailyFirst,firstErrorIds,dailySummary,dailyText,firstDaySummary} from './quiz-core.js';
+import {dayNames,correct,pick,updateStat,score,isError,isPending,isMastered,isMeaningUnknown,markMeaning,chinaDate,isBaseListening,recoverDailyFirst,recordDailyFirst,firstErrorIds,dailySummary,dailyText,firstDaySummary,sceneGroups} from './quiz-core.js';
 const $=id=>document.getElementById(id);
 const words=await fetch('./words.json').then(r=>{if(!r.ok)throw Error('词库载入失败');return r.json()});
 const KEY='ielts-listening-scene-v1';let saved={stats:{},history:[],active:null};try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.stats&&Array.isArray(v.history))saved=v}catch{}
@@ -8,12 +8,25 @@ const audioFor=w=>w?.aiAudio?.clips?.length?w.aiAudio:w?.cambridge;
 const hasAudio=w=>!!audioFor(w)?.clips?.length;
 const audioLabel=w=>w?.aiAudio?.clips?.length?'Emma · Kokoro AI 英音':w?.cambridge?.kind==='components'?'剑桥 UK 真人分词原声':'剑桥 UK 真人原声';
 const available=words.filter(hasAudio);
+const legacyCount=words.filter(w=>w.legacy).length;
+if(legacyCount){
+ $('legacy-summary').hidden=false;
+ $('legacy-option').hidden=false;
+ $('legacy-toggle').checked=true;
+ $('legacy-label').textContent='包含历史'+legacyCount+'重点词';
+ $('errors-title').textContent='错题本 · 历史重点与个人记录';
+ $('errors-intro').textContent='历史重点和本人首次／重练错词均保留。重练答对只改变掌握状态，不会让首次错词消失。个人记录仅保存在此设备。';
+ $('errors-zero-label').textContent='0 次（历史重点／词义）';
+}else{
+ $('error-summary').classList.add('personal-only');
+}
+
 const el=(tag,txt,attrs={})=>{const x=document.createElement(tag);if(txt!==null)x.textContent=txt;for(const [k,v] of Object.entries(attrs))x.setAttribute(k,v);return x};
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{$('setting-status').textContent='浏览器限制本地存储，本轮仍可继续。'}}
 const days=[0,...Array.from({length:21},(_,i)=>i+1)];
 const errorTypes={spelling:'拼写错误',sound:'辨音错误',unknown:'生词',meaning:'意思错误'};
 function populateDays(id){const select=$(id);select.replaceChildren(...days.map(d=>el('option',d?'Day '+d+' · '+dayNames[d]:'全部21天',{value:String(d)})))}
-for(const id of ['day-select','bank-day','errors-day'])populateDays(id);
+for(const id of ['day-select','bank-day','scenes-day','errors-day'])populateDays(id);
 const notebookHas=(w,includeLegacy=true)=>isError(w,saved.stats,includeLegacy)||firstIds.has(w.id);
 function master(){const n=words.filter(w=>isMastered(w,saved.stats)).length;$('mastered').textContent=n+' / '+words.length;$('masterbar').style.width=(n/words.length*100)+'%';$('error-count').textContent=words.filter(w=>notebookHas(w)).length;renderDays()}
 function renderDays(){const select=$('day-select');select.value=String(day);const ws=words.filter(w=>!day||w.day===day),n=ws.filter(w=>isMastered(w,saved.stats)).length,a=ws.filter(w=>hasAudio(w)).length;$('day-summary').textContent=(day?dayNames[day]:'共21天')+' · '+n+' / '+ws.length+' 已掌握 · '+a+' 条音频可听写'}
@@ -27,12 +40,12 @@ const humanCount=available.length-aiCount;
 $('audio-coverage').textContent='可听写 '+available.length+'/'+words.length+' 条（剑桥真人 '+humanCount+'，Emma AI '+aiCount+'）。';
 for(const radio of document.querySelectorAll('input[name="mode"]'))radio.addEventListener('change',updateAvailable);
 $('rate').addEventListener('input',()=>{$('rate-label').textContent=Number($('rate').value).toFixed(2)+'×'});
-function tab(name){audioStop();['practice','bank','errors','history'].forEach(t=>{$(t).hidden=t!==name;$('tab-'+t).classList.toggle('active',t===name);$('tab-'+t).setAttribute('aria-selected',String(t===name))});if(name==='bank')renderBank();if(name==='errors')renderErrors();if(name==='history')renderHistory()}
-for(const t of ['practice','bank','errors','history'])$('tab-'+t).addEventListener('click',()=>tab(t));
+function tab(name){audioStop();['practice','bank','scenes','errors','history'].forEach(t=>{$(t).hidden=t!==name;$('tab-'+t).classList.toggle('active',t===name);$('tab-'+t).setAttribute('aria-selected',String(t===name))});if(name==='bank')renderBank();if(name==='scenes')renderScenes();if(name==='errors')renderErrors();if(name==='history')renderHistory()}
+for(const t of ['practice','bank','scenes','errors','history'])$('tab-'+t).addEventListener('click',()=>tab(t));
 function audioStop(){voiceToken++;if(voiceAudio){voiceAudio.pause();voiceAudio=null}}
 function sourceLinks(word){const wrapper=el('div',null,{class:'source-label'});const audio=audioFor(word),clips=audio?.clips||[];if(word.aiAudio?.clips?.length){wrapper.append(document.createTextNode('Kokoro Emma · AI 英音（完整连读） · '),el('a','模型来源',{class:'source-link',href:'https://huggingface.co/hexgrad/Kokoro-82M',target:'_blank',rel:'noopener noreferrer'}));return wrapper}if(!clips.length){wrapper.append(document.createTextNode('暂无经核实的剑桥 UK 原声 · '),el('a','剑桥词典检索',{class:'source-link',href:'https://dictionary.cambridge.org/dictionary/english/'+encodeURIComponent(word.word.toLowerCase().replace(/\s+/g,'-')),target:'_blank',rel:'noopener noreferrer'}));return wrapper}wrapper.append(document.createTextNode(word.cambridge.kind==='components'?'剑桥 UK 真人分词原声：':'剑桥 UK 真人原声：'));for(const clip of clips){const a=el('a',clip.term,{class:'source-link',href:clip.source,target:'_blank',rel:'noopener noreferrer'});wrapper.append(a,document.createTextNode('  '))}return wrapper}
 function speak(word){
- audioStop();const token=voiceToken,clips=audioFor(word)?.clips||[],statusEl=!$('bank').hidden?$('bank-audio-status'):!$('errors').hidden?$('errors-audio-status'):!$('history').hidden?$('history-audio-status'):$('audio-status');
+ audioStop();const token=voiceToken,clips=audioFor(word)?.clips||[],statusEl=!$('bank').hidden?$('bank-audio-status'):!$('scenes').hidden?$('scenes-audio-status'):!$('errors').hidden?$('errors-audio-status'):!$('history').hidden?$('history-audio-status'):$('audio-status');
  if(!clips.length){statusEl.textContent='该词暂缺词汇录音';return}
  function playOne(index){
   if(token!==voiceToken)return;
@@ -70,6 +83,57 @@ $('mark-meaning').onclick=()=>{if(!current)return;setMeaning(current,!isMeaningU
 $('retry').onclick=()=>{const wrongIds=new Set(results.filter(r=>!r.ok||isMeaningUnknown({id:r.id},saved.stats)).map(r=>r.id));start(queue.filter(w=>wrongIds.has(w.id)),sessionRange+' · 错词重练',true,meaningMode)};$('again').onclick=()=>start([...queue],sessionRange,true,meaningMode);
 function renderBank(){const f=$('search').value.trim().toLowerCase(),d=Number($('bank-day').value);const rows=$('bank-rows');rows.replaceChildren();const visible=words.filter(w=>(!d||w.day===d)&&(!f||[w.word,w.meaning,w.note,w.no,w.id,w.category].some(v=>String(v).toLowerCase().includes(f))));visible.forEach(w=>{const tr=el('tr',null);const td=el('td','Day '+w.day+' / '+w.no);const word=el('td',null);const line=el('div',null,{class:'wordline'});const audio=el('button','▶',{class:'mini-play','aria-label':'播放 '+w.word});audio.onclick=()=>speak(w);line.append(audio,el('strong',w.word));word.append(line,sourceLinks(w));if(!hasAudio(w))audio.disabled=true;const s=saved.stats[w.id];tr.append(td,word,el('td',w.meaning),el('td',[...(w.aliases||[]),w.note].filter(Boolean).join('；')||'—'),el('td',s?isMastered(w,saved.stats)?'已掌握':s.meaningUnknown?'意思不熟':'待复习':'未练',{class:s?isMastered(w,saved.stats)?'state-correct':'state-wrong':''}));rows.append(tr)});$('bank-count').textContent='显示 '+visible.length+' / '+words.length+' 词'}
 $('search').oninput=renderBank;$('bank-day').onchange=renderBank;
+// An independently browsable scene index grouped exactly as in the book.
+const sceneIndex=sceneGroups(words);
+$('scenes-day').value='1';
+$('scenes-total').textContent='21 天 · '+sceneIndex.length+' 类 · '+words.length+' 词';
+function setSceneDay(d){
+ $('scenes-day').value=String(d);
+ $('scenes-category').value='';
+ renderSceneFilters();renderScenes();
+}
+function renderSceneFilters(){
+ const d=Number($('scenes-day').value),sel=$('scenes-category'),selected=sel.value;
+ const cats=[...new Set(sceneIndex.filter(g=>!d||g.day===d).map(g=>g.category))];
+ sel.replaceChildren(el('option','全部细分类',{value:''}),...cats.map(c=>el('option',c,{value:c})));
+ sel.value=cats.includes(selected)?selected:'';
+ const dir=$('scenes-directory');
+ dir.replaceChildren(...days.slice(1).map(i=>{
+  const dayGroups=sceneIndex.filter(g=>g.day===i),n=dayGroups.reduce((total,g)=>total+g.words.length,0);
+  const b=el('button',null,{type:'button',class:'scene-day'+(d===i?' selected':''),'aria-pressed':String(d===i),title:dayGroups.map(g=>g.category).join('、')});
+  b.append(el('strong','Day '+i),el('span',dayNames[i]),el('small',n+' 词 · '+dayGroups.length+' 类'));
+  b.onclick=()=>setSceneDay(i);return b;
+ }));
+}
+function renderScenes(){
+ const d=Number($('scenes-day').value),cat=$('scenes-category').value,q=$('scenes-search').value;
+ const groups=sceneGroups(words,d,cat,q),n=groups.reduce((total,g)=>total+g.words.length,0),root=$('scenes-groups');
+ $('scenes-summary').textContent=(d?'Day '+d+' · '+dayNames[d]:'全部21天')+' · '+groups.length+' 个原书细分类 · '+n+' 条词汇';
+ root.replaceChildren();
+ if(!n){root.append(el('p','没有匹配词汇，请更换场景或搜索词。',{class:'scene-empty'}));return}
+ for(const g of groups){
+  const card=el('section',null,{class:'scene-group'});
+  const head=el('div',null,{class:'scene-group-head'});
+  const caption=el('div',null);caption.append(el('small','DAY '+g.day+' · '+dayNames[g.day]),el('h3',g.category));
+  head.append(caption,el('span',g.words.length+' 词',{class:'scene-group-count'}));
+  const list=el('div',null,{class:'scene-word-list'});
+  for(const w of g.words){
+   const row=el('div',null,{class:'scene-word','data-word-id':w.id});
+   const play=el('button','▶',{type:'button',class:'mini-play','aria-label':'播放 '+w.word});play.disabled=!hasAudio(w);play.onclick=()=>speak(w);
+   const detail=el('div',null,{class:'scene-word-detail'});
+   const english=el('div',null,{class:'scene-english'});english.append(el('span',String(w.no).padStart(2,'0'),{class:'scene-no'}),el('strong',w.word));
+   detail.append(english,el('span',w.ipa||'—',{class:'ipa-text'}),el('span',w.meaning,{class:'scene-meaning'}));
+   if(w.note)detail.append(el('small',w.note,{class:'scene-note'}));
+   row.append(play,detail);list.append(row);
+  }
+  card.append(head,list);root.append(card);
+ }
+}
+$('scenes-day').onchange=()=>setSceneDay(Number($('scenes-day').value));
+$('scenes-category').onchange=renderScenes;
+$('scenes-search').oninput=renderScenes;
+renderSceneFilters();
+
 function exportCsv(name,rows){const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const blob=new Blob(['\uFEFF'+rows.map(r=>r.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=el('a',null,{download:name,href:URL.createObjectURL(blob)});document.body.append(a);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);a.remove()}
 $('csv').onclick=()=>exportCsv('雅思21天听力场景词.csv',[['Day','原书编号','单词','词性及中文','同义/易混'],...words.map(w=>[w.day,w.no,w.word,w.meaning,w.note])]);
 $('download-progress').onclick=()=>exportCsv('雅思听写进度.csv',[['Day','原书编号','单词','练习次数','错词次数','最近答对'],...words.map(w=>{const s=saved.stats[w.id];return [w.day,w.no,w.word,s?.attempts||0,s?.wrong||0,s?s.lastCorrect?'是':'否':'未练']})]);

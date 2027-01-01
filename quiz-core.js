@@ -116,3 +116,19 @@ export function firstDaySummary(daily,history,words){
   return record?{...record,pct:Math.round(100*record.ok/record.total)}:{day,total:null,ok:null,pct:null};
  });
 }
+
+
+// Group existing book entries without altering their IDs, vocabulary or day order.
+export function sceneGroups(words,day=0,category='',search=''){
+ const q=String(search).trim().toLowerCase();
+ const groups=new Map();
+ for(const w of [...words].sort((a,b)=>a.day-b.day||a.no-b.no)){
+  if(day&&w.day!==day)continue;
+  if(category&&w.category!==category)continue;
+  if(q&&![w.word,w.meaning,w.note,w.no,w.id,w.category,dayNames[w.day],...(w.aliases||[])].some(v=>String(v??'').toLowerCase().includes(q)))continue;
+  const key=w.day+'|'+w.category;
+  if(!groups.has(key))groups.set(key,{day:w.day,category:w.category,words:[]});
+  groups.get(key).words.push(w);
+ }
+ return [...groups.values()];
+}
