@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#112a38"><meta name="description" content="雅思21天听力场景词，逐日听写、拼写判分、错题本与复盘。">
+<title>雅思21天听力训练 | IELTS Dictation</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<header class="top">
+ <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 30 30" fill="none"><path d="M4 15v-3m5 10V8m6 17V5m6 17V8m5 7v-3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div><div><strong>Listening Lab</strong><small>IELTS · 21天场景词</small></div></div>
+ <span class="badge"><span></span> Day 1–21 完整词库</span>
+</header>
+<main id="main">
+<section class="intro"><div><div class="eyebrow">21-DAY DICTATION</div><h1>听见，拼对，记住。</h1><p>21天共1774条场景词汇。按天听写、独立拼写、核对答案，错词自动进入个人错题本。</p></div><div class="goal"><div class="goal-head"><span>已掌握词条</span><b id="mastered">0 / 1774</b></div><div class="progress"><i id="masterbar"></i></div><small>最近一次答对即计为已掌握，进度保存在此设备。</small></div></section>
+<nav class="tabs" aria-label="页面"><button class="tab active" id="tab-practice" aria-selected="true">听写练习</button><button class="tab" id="tab-bank" aria-selected="false">完整词库 <span>1774</span></button><button class="tab" id="tab-errors" aria-selected="false">错题本 <span id="error-count">96</span></button><button class="tab" id="tab-history" aria-selected="false">学习记录</button></nav>
+<section id="practice" class="view"><div class="layout">
+<aside class="settings panel">
+  <h2>练习设置</h2><p class="sub">选择场景，开始你的听写</p>
+  <fieldset><legend>选择范围</legend><div id="day-selection"><select id="day-select" aria-label="选择学习日"></select><div id="day-summary" class="sub day-summary"></div></div></fieldset>
+  <fieldset><legend>练习方式</legend><label class="radio"><input type="radio" name="mode" value="all" checked>全部可练词汇</label><label class="radio"><input type="radio" name="mode" value="wrong">只练错题本未掌握</label><label class="radio"><input type="radio" name="mode" value="frequent">错题本高频优先</label></fieldset>
+  <label class="check"><input id="shuffle" type="checkbox" checked>随机顺序</label><label class="check"><input id="meaning-mode" type="checkbox">中文提示拼写（含未收录录音词）</label><label class="sub">每轮词数 <select id="round-size" aria-label="每轮词数"><option value="20">20词</option><option value="40">40词</option><option value="0">所选全部</option></select></label>
+  <fieldset><legend>发音</legend><div class="source-chip"><span class="source-dot"></span> 剑桥词典 · UK 真人原声</div><p class="sub source-note"><span id="audio-coverage">正在核对录音来源…</span> 无合成语音。未核实录音的词可用中文提示拼写，或在原版整日音频中练习。</p><label class="speed" for="rate"><span>语速</span><span id="rate-label">1.00×</span></label><input id="rate" type="range" min="0.75" max="1.25" step="0.05" value="1"></fieldset>
+  <button class="primary full" id="start">开始练习</button><p id="setting-status" class="sub status" role="status">可按天练习，或只复习错题。</p>
+</aside>
+<section class="work panel" aria-live="polite">
+ <div class="work-top"><div><span id="q-category" class="eyebrow">准备开始</span><h2 id="q-heading">你的听写训练</h2></div><span id="q-num" class="num">0 / 1774</span></div>
+ <div class="progress question-progress"><i id="q-progress"></i></div>
+ <div id="welcome" class="welcome">
+  <div class="hero-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <h3>先听，不看答案</h3><p>选择 Day 1–21 的任意一天。先听英音，再拼写；答错和跳过的词自动记入错题本。</p><button id="quick-start" class="primary">开始所选练习</button><button id="resume" class="quiet resume-btn" hidden>继续上次练习</button><p class="sub original-audio"><a href="https://mp.weixin.qq.com/mp/appmsgalbum?__biz=MzE5ODgxODY2OQ==&amp;action=getalbum&amp;album_id=4161955014107152388#wechat_redirect" target="_blank" rel="noopener noreferrer">老师原版整日听写音频</a> · 另行打开对应 Day</p>
+ </div>
+ <div id="quiz" hidden>
+  <div class="listen"><button class="audio-button" id="play" aria-label="播放单词发音"><svg viewBox="0 0 24 24" fill="none"><path d="M4 9v6h4l5 4V5L8 9H4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9a4 4 0 010 6m2.8-8.8a8 8 0 010 11.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><div><strong>播放发音</strong><small id="audio-status">剑桥 UK 真人英音 · 可重听</small></div><button class="quiet" id="hint">显示中文提示</button></div>
+  <div id="hint-box" hidden class="hint"></div>
+  <label for="answer" class="answer-label">输入英文单词或短语</label><div class="answer-row"><input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the word…" aria-describedby="feedback"><button id="check" class="primary">提交</button></div>
+  <div id="feedback" class="feedback" role="status"></div><div id="error-type-row" class="error-type-row" hidden><label for="error-type">标记错因（可选）</label><select id="error-type"><option value="">未分类</option><option value="spelling">拼写错误</option><option value="sound">辨音错误</option><option value="unknown">生词</option><option value="meaning">意思错误</option></select></div><div class="controls"><button id="skip" class="quiet">不会，跳过</button><button id="next" class="primary" hidden>下一题</button></div>
+  <div class="stats"><div><span>正确</span><b id="s-correct">0</b></div><div><span>错误 / 跳过</span><b id="s-wrong">0</b></div><div><span>正确率</span><b id="s-pct">—</b></div></div>
+  <div class="keyboard-tip">Enter 提交 / 下一题 · 点击播放可反复听 · 未完成进度自动保存</div>
+ </div>
+ <div id="result" hidden class="results"><div class="result-symbol">✓</div><h3>本轮完成</h3><div id="final-score"></div><p id="final-caption"></p><div class="result-actions"><button class="primary" id="retry">重练本轮错词</button><button class="quiet" id="again">再练一次</button></div><div id="wrong-list"></div></div>
+</section>
+</div></section>
+<section id="bank" class="view panel bank" hidden><div class="section-head"><div><h2>完整21天词库</h2><p class="sub">按原书Day和编号排列；同一词跨场景重复出现时保留各条记录。可搜索、查看释义和播放已核实的原声。</p></div><button id="csv" class="quiet">导出 CSV</button></div><div class="search-row"><input id="search" placeholder="搜索英语、中文、原编号…" aria-label="搜索词汇"><select id="bank-day" aria-label="选择场景"></select></div><div class="table-wrap"><table><thead><tr><th>场景 / 编号</th><th>单词</th><th>词性与中文</th><th>原书并列词 / 易混</th><th>最近结果</th></tr></thead><tbody id="bank-rows"></tbody></table></div><p id="bank-count" class="sub"></p><p id="bank-audio-status" class="sub" role="status">点击词旁播放按钮可听原声。</p></section>
+<section id="errors" class="view panel bank" hidden>
+<div class="section-head"><div><h2>错题本 · 历史重点与个人记录</h2><p class="sub">已有96个历史重点词完整迁入，及本浏览器新增错词。历史重点不虚构作答次数；个人新增错题仅保存在此设备。</p></div><button id="errors-csv" class="quiet">导出错题</button></div>
+<div class="error-summary"><div><span>重点词库</span><b id="legacy-total">96</b></div><div><span>本机新增错误</span><b id="personal-total">0</b></div><div><span>待复习</span><b id="pending-total">96</b></div></div>
+<div class="error-toolbar"><button id="errors-practice" class="primary">复习待掌握错词</button><label class="sub"><input id="errors-shuffle" type="checkbox" checked> 随机顺序</label><label class="sub"><input id="legacy-toggle" type="checkbox" checked> 包含历史96重点词</label></div>
+<div class="search-row error-search"><input id="errors-search" placeholder="搜索错词或中文…" aria-label="搜索错题"><select id="errors-day" aria-label="选择日期"></select><select id="errors-filter" aria-label="错题状态"><option value="pending">待复习</option><option value="all">全部错题</option><option value="mastered">已掌握</option></select></div>
+<div class="table-wrap"><table><thead><tr><th>场景 / 编号</th><th>单词</th><th>中文</th><th>来源与错因</th><th>错次数</th><th>最近状态</th></tr></thead><tbody id="errors-rows"></tbody></table></div>
+<p id="errors-count-status" class="sub"></p><p id="errors-audio-status" class="sub" role="status">点击词旁播放已核实原声。</p></section>
+<section id="history" class="view panel" hidden><div class="section-head"><div><h2>学习记录</h2><p class="sub">此设备上的作答记录，刷新后仍保留。</p></div><button class="quiet" id="download-progress">导出错词统计</button></div><div id="history-empty"></div><div class="table-wrap"><table><thead><tr><th>日期</th><th>范围</th><th>正确 / 总数</th><th>正确率</th></tr></thead><tbody id="history-rows"></tbody></table></div><div id="top-errors"></div><p id="history-audio-status" class="sub" role="status"></p></section>
+</main><footer>听力错词实验室 · 1774条 · Day 1–21 · 独立错题本 · 发音来源：Cambridge Dictionary UK（官方在线播放）</footer>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
