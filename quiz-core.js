@@ -11,6 +11,7 @@ export function markMeaning(stats,id,unknown,date=new Date().toISOString()){cons
 export function pick(words,day,mode,stats,shuffle=false,includeLegacy=true){
  const q=words.filter(w=>(!day||w.day===day)&&(mode==='all'||(mode==='meaning'?isMeaningUnknown(w,stats):isPending(w,stats,includeLegacy))));
  if(mode==='frequent'){q.sort((a,b)=>(stats[b.id]?.wrong||0)-(stats[a.id]?.wrong||0)||a.day-b.day||a.no-b.no);return q}
+ q.sort((a,b)=>a.day-b.day||a.no-b.no);
  if(shuffle)for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}
  return q
 }
